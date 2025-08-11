@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Registro Facial{% endblock %}
+{% block content %}
+<h1>Registro de Rostro</h1>
+<p>Mire a la cámara y presione "Capturar Imagen" varias veces desde distintos ángulos.</p>
+<div id="video-container" class="mb-3">
+    <video id="video" width="720" height="560" autoplay muted></video>
+</div>
+<button id="capture" class="btn btn-primary">Capturar Imagen</button>
+<button id="save" class="btn btn-success" disabled>Guardar Registro</button>
+<p>Capturas: <span id="capture-count">0</span></p>
+<script>
+    const video = document.getElementById('video');
+    const captureBtn = document.getElementById('capture');
+    const saveBtn = document.getElementById('save');
+    const captureCountSpan = document.getElementById('capture-count');
+    let capturedImages = [];
+
+    function startVideo() {
+        navigator.mediaDevices.getUserMedia({ video: {} })
+            .then(stream => video.srcObject = stream)
+            .catch(err => console.error(err));
+    }
+
+    startVideo();
+
+    captureBtn.addEventListener('click', async () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(blob => {
+            capturedImages.push(blob);
+            captureCountSpan.innerText = capturedImages.length;
+            if (capturedImages.length >= 3) {
+                saveBtn.disabled = false;
+            }
+        }, 'image/jpeg');
+    });
+
+    saveBtn.addEventListener('click', () => {
+        const formData = new FormData();
+        capturedImages.forEach((blob, index) => {
+            formData.append('images', blob, `capture_${index}.jpg`);
+        });
+
+        fetch("{% url 'facial_registration' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                alert('Registro facial guardado con éxito.');
+                window.location.href = "{% url 'dashboard' %}";
+            } else {
+                alert('Error en el registro facial: ' + data.message);
+            }
+        });
+    });
+</script>
+{% endblock %}

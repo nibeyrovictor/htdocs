@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Confirmar Eliminación de Organismo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card mt-5 border-danger shadow">
+            <div class="card-header bg-danger text-white">
+                <h3>Confirmar Eliminación de Organismo</h3>
+            </div>
+            <div class="card-body">
+                <p>¿Estás seguro de que quieres eliminar el organismo <strong>{{ organismo.nombre }}</strong>?</p>
+                <p class="text-danger"><strong>¡Esta acción no se puede deshacer!</strong></p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+                    <a href="{% url 'organismo_list' %}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

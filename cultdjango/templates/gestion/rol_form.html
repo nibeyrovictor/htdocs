@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default:"Formulario de Rol" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card mt-4 shadow-sm">
+            <div class="card-header">
+                <h3>{{ title|default:"Formulario de Rol" }}</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        {{ form.nombre.label_tag }} {{ form.nombre }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Modulos</label>
+                        <button type="button" class="btn btn-secondary btn-sm" id="select-all-modulos">Seleccionar todos</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="deselect-all-modulos">Deseleccionar todos</button>
+                        <div class="checkbox-list">
+                            {{ form.modulos }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Permisos</label>
+                        <button type="button" class="btn btn-secondary btn-sm" id="select-all-permissions">Seleccionar todos</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="deselect-all-permissions">Deseleccionar todos</button>
+                        <div class="checkbox-list">
+                            {{ form.permissions }}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                    <a href="{% url 'rol_list' %}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('select-all-modulos').addEventListener('click', function() {
+        var checkboxes = document.querySelectorAll('input[name="modulos"][type="checkbox"]');
+        for (var checkbox of checkboxes) {
+            checkbox.checked = true;
+        }
+    });
+
+    document.getElementById('deselect-all-modulos').addEventListener('click', function() {
+        var checkboxes = document.querySelectorAll('input[name="modulos"][type="checkbox"]');
+        for (var checkbox of checkboxes) {
+            checkbox.checked = false;
+        }
+    });
+
+    document.getElementById('select-all-permissions').addEventListener('click', function() {
+        var checkboxes = document.querySelectorAll('input[name="permissions"][type="checkbox"]');
+        for (var checkbox of checkboxes) {
+            checkbox.checked = true;
+        }
+    });
+
+    document.getElementById('deselect-all-permissions').addEventListener('click', function() {
+        var checkboxes = document.querySelectorAll('input[name="permissions"][type="checkbox"]');
+        for (var checkbox of checkboxes) {
+            checkbox.checked = false;
+        }
+    });
+</script>
+<style>
+.checkbox-list {
+    height: 200px;
+    overflow-y: scroll;
+    border: 1px solid #ccc;
+    padding: 10px;
+}
+</style>
+{% endblock %}

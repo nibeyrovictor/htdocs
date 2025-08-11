@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Mi App Web{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css" rel="stylesheet">
+    {% if favicon_url %}
+        <link rel="icon" href="{{ favicon_url }}">
+    {% endif %}
+    </head>
+<body>
+    {% if user.is_authenticated %}
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <!-- ... contenido de la barra de navegación ... -->
+        <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'dashboard' %}">Inicio</a>
+            </li>
+            
+            {% for module in dynamic_menu_modules %}
+                {% if module.children.all %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown{{ module.pk }}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ module.nombre }}
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown{{ module.pk }}">
+                            {% for child in module.children.all %}
+                                <li><a class="dropdown-item" href="{{ child.url_path | default:'#' }}">{{ child.nombre }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ module.url_path | default:'#' }}">{{ module.nombre }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+        </ul>
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <form action="{% url 'logout' %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-link nav-link">Cerrar Sesión</button>
+                </form>
+            </li>
+        </ul>
+        <!-- ... -->
+    </nav>
+    {% endif %}
+    <main class="container mt-4">
+        {% block content %}{% endblock %}
+    </main>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

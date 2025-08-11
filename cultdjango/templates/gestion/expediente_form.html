@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default:"Formulario de Expediente" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card mt-4 shadow-sm">
+            <div class="card-header">
+                <h3>{{ title|default:"Formulario de Expediente" }}</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.organismo.label_tag }} {{ form.organismo }}
+                    {{ form.año.label_tag }} {{ form.año }}
+                    {{ form.numero.label_tag }} {{ form.numero }}
+                    {{ form.descripcion.label_tag }} {{ form.descripcion }}
+                    {{ form.fecha_inicio.label_tag }} {{ form.fecha_inicio }}
+                    {{ form.estado.label_tag }} {{ form.estado }}
+
+                    <h4>Proveedores y Períodos</h4>
+                    {{ proveedor_periodo_formset.management_form }}
+                    <div id="formset-container">
+                        {% for formset_form in proveedor_periodo_formset %}
+                            <div class="formset-row{% if forloop.last and not formset_form.instance.pk %} empty-form{% endif %}">
+                                {{ formset_form.id }}
+                                <div class="form-group">
+                                    {{ formset_form.proveedor.label_tag }}
+                                    {{ formset_form.proveedor }}
+                                </div>
+
+                                <div class="form-group">
+                                    {{ formset_form.periodo_tipo.label_tag }}
+                                    {{ formset_form.periodo_tipo }}
+                                </div>
+
+                                <div class="form-group periodo-mes-div" style="display: none;">
+                                    {{ formset_form.periodo_mes.label_tag }}
+                                    {{ formset_form.periodo_mes }}
+                                </div>
+
+                                <div class="form-group periodo-fecha-exacta-div" style="display: none;">
+                                    {{ formset_form.periodo_fecha_exacta.label_tag }}
+                                    {{ formset_form.periodo_fecha_exacta }}
+                                </div>
+
+                                <div class="periodo-range-div" style="display: none;">
+                                    <div class="form-group">
+                                        {{ formset_form.periodo_fecha_inicio.label_tag }}
+                                        {{ formset_form.periodo_fecha_inicio }}
+                                    </div>
+                                    <div class="form-group">
+                                        {{ formset_form.periodo_fecha_fin.label_tag }}
+                                        {{ formset_form.periodo_fecha_fin }}
+                                    </div>
+                                </div>
+
+                                <div class="form-group periodo-fechas-multiples-div" style="display: none;">
+                                    {{ formset_form.periodo_fechas_multiples.label_tag }}
+                                    {{ formset_form.periodo_fechas_multiples }}
+                                </div>
+
+                                <div class="form-group">
+                                    {{ formset_form.monto.label_tag }}
+                                    {{ formset_form.monto }}
+                                </div>
+
+                                {% if formset_form.instance.pk %}
+                                    <button type="button" class="btn btn-danger btn-sm delete-row-button" data-pk="{{ formset_form.instance.pk }}">Eliminar</button>
+                                {% endif %}
+                                <hr>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <button type="button" id="add-form" class="btn btn-info">Agregar Proveedor</button>
+
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                    <a href="{% url 'expediente_list' %}" class="btn btn-secondary">Cancelar</a>
+                </form>
+                {% if object %}
+                <form action="{% url 'expediente_delete' object.pk %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger mt-3">Eliminar Expediente</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const formsetContainer = document.getElementById('formset-container');
+    const addFormButton = document.getElementById('add-form');
+    let totalForms = document.getElementById('id_proveedores_periodos-TOTAL_FORMS'); // Corrected ID
+
+    // If totalForms is null, try to find it again or handle the error
+    if (!totalForms) {
+        console.error("Error: id_proveedores_periodos-TOTAL_FORMS not found in the DOM. Formset management might be broken.");
+        // Attempt to find it within the formset container if it's somehow nested
+        totalForms = formsetContainer.closest('form').querySelector('[id$="-TOTAL_FORMS"]');
+        if (!totalForms) {
+            // If still not found, we cannot proceed with adding forms dynamically
+            addFormButton.disabled = true; // Disable the button
+            return; // Exit the DOMContentLoaded function
+        }
+    }
+
+    function updateElementIndex(el, prefix, ndx) {
+        const id_regex = new RegExp(`(${prefix}-\d+|${prefix}__prefix__)`);
+        const replacement = `${prefix}-${ndx}`;
+        if (el.id) el.id = el.id.replace(id_regex, replacement);
+        if (el.name) el.name = el.name.replace(id_regex, replacement);
+        if (el.htmlFor) el.htmlFor = el.htmlFor.replace(id_regex, replacement);
+    }
+
+    function addForm(event) {
+        event.preventDefault();
+        const currentForms = document.querySelectorAll('.formset-row');
+        const newForm = currentForms[currentForms.length - 1].cloneNode(true);
+        const formIdx = totalForms.value;
+
+        newForm.querySelectorAll('input, select, textarea').forEach(input => {
+            updateElementIndex(input, 'proveedores_periodos', formIdx); // Use 'proveedores_periodos' as prefix
+            if (input.type === 'hidden' && input.name.includes('-id')) { // Clear the ID for new forms
+                input.value = '';
+            }
+        });
+
+        // Reset display styles for new form
+        newForm.querySelectorAll('.periodo-mes-div, .periodo-fecha-exacta-div, .periodo-range-div, .periodo-fechas-multiples-div').forEach(div => {
+            div.style.display = 'none';
+        });
+        // Ensure the periodo_tipo select is reset to default or first option
+        const newPeriodoTipoSelect = newForm.querySelector('[id$="-periodo_tipo"]');
+        if (newPeriodoTipoSelect) {
+            newPeriodoTipoSelect.value = ''; // Or set to a default value if desired
+            newPeriodoTipoSelect.addEventListener('change', togglePeriodoFieldsForForm);
+        }
+
+        // Remove the 'empty-form' class from the new form to make it visible
+        newForm.classList.remove('empty-form');
+        newForm.style.display = 'block'; // Ensure it's displayed
+
+        formsetContainer.appendChild(newForm);
+        totalForms.value = parseInt(formIdx) + 1;
+    }
+
+    function togglePeriodoFieldsForForm(event) {
+        const periodoTipoSelect = event.target;
+        const formRow = periodoTipoSelect.closest('.formset-row');
+
+        const periodoMesDiv = formRow.querySelector('.periodo-mes-div');
+        const periodoFechaExactaDiv = formRow.querySelector('.periodo-fecha-exacta-div');
+        const periodoRangeDiv = formRow.querySelector('.periodo-range-div');
+        const periodoFechasMultiplesDiv = formRow.querySelector('.periodo-fechas-multiples-div');
+
+        const selectedValue = periodoTipoSelect.value;
+
+        periodoMesDiv.style.display = 'none';
+        periodoFechaExactaDiv.style.display = 'none';
+        periodoRangeDiv.style.display = 'none';
+        periodoFechasMultiplesDiv.style.display = 'none';
+
+        if (selectedValue === 'month') {
+            periodoMesDiv.style.display = 'block';
+        } else if (selectedValue === 'exact_date') {
+            periodoFechaExactaDiv.style.display = 'block';
+        }
+    }
+
+    // Attach event listeners to existing forms on page load
+    document.querySelectorAll('.formset-row').forEach(formRow => {
+        const periodoTipoSelect = formRow.querySelector('[id$="-periodo_tipo"]');
+        if (periodoTipoSelect) {
+            periodoTipoSelect.addEventListener('change', togglePeriodoFieldsForForm);
+            // Initial toggle for existing forms
+            const event = new Event('change');
+            periodoTipoSelect.dispatchEvent(event);
+        }
+    });
+
+    addFormButton.addEventListener('click', addForm);
+
+    // Handle deletion of existing forms via AJAX
+    document.querySelectorAll('.delete-row-button').forEach(button => {
+        button.addEventListener('click', function() {
+            const rowToDelete = this.closest('.formset-row');
+            const pk = this.dataset.pk;
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            if (confirm('¿Estás seguro de que quieres eliminar este elemento?')) {
+                fetch(`/expediente-proveedor-periodo/${pk}/delete_ajax/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({}) // Empty body for a simple delete
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        rowToDelete.remove();
+                        // Update formset management forms
+                        const totalFormsInput = document.getElementById('id_proveedores_periodos-TOTAL_FORMS');
+                        const initialFormsInput = document.getElementById('id_proveedores_periodos-INITIAL_FORMS');
+
+                        if (totalFormsInput) {
+                            totalFormsInput.value = parseInt(totalFormsInput.value) - 1;
+                        }
+                        if (initialFormsInput) {
+                            initialFormsInput.value = parseInt(initialFormsInput.value) - 1;
+                        }
+                        alert(data.message);
+                    } else {
+                        alert('Error al eliminar: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Ocurrió un error al intentar eliminar el elemento.');
+                });
+            }
+        });
+    });
+});
+
+    // Ensure jQuery is loaded before using it
+    if (typeof jQuery !== 'undefined') {
+        $(document).ready(function(){
+            var dateInput = $('#id_fecha_inicio');
+            dateInput.datepicker({
+                format: 'dd/mm/yyyy', // Display format for the datepicker
+                autoclose: true,
+                todayBtn: true, // Add Today button
+                todayHighlight: true,
+                language: 'es' // If you want Spanish localization
+            });
+
+            // Use the value passed from Django context
+            var initialDateString = "{{ fecha_inicio_value }}";
+            if (initialDateString) {
+                // Parse the yyyy-mm-dd string into a JavaScript Date object
+                var parts = initialDateString.split('-');
+                var initialDate = new Date(parts[0], parts[1] - 1, parts[2]); // Month is 0-indexed
+
+                dateInput.datepicker('setDate', initialDate);
+            }
+        });
+    } else {
+        console.error("jQuery is not loaded. Datepicker will not function.");
+    }
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Certificados 344{% endblock %}
+
+{% block content %}
+  <h1>Gestión de Certificados 344</h1>
+  <a href="{% url 'certificado344_create' %}" class="btn btn-primary mb-3">Crear Certificado 344</a>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Proveedor</th>
+        <th>Número de Certificado</th>
+        <th>Fecha de Emisión</th>
+        <th>Fecha de Vencimiento</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for certificado in object_list %}
+        <tr>
+          <td>{{ certificado.proveedor }}</td>
+          <td>{{ certificado.numero_certificado }}</td>
+          <td>{{ certificado.fecha_emision }}</td>
+          <td>{{ certificado.fecha_vencimiento }}</td>
+          <td>
+            <a href="{% url 'certificado344_update' certificado.pk %}" class="btn btn-primary btn-sm">Editar</a>
+            <a href="{% url 'certificado344_delete' certificado.pk %}" class="btn btn-danger btn-sm">Borrar</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

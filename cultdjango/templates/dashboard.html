@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+    <h1>Bienvenido al Dashboard</h1>
+    <p>Tu rol es: 
+        <strong>
+            {% if user.is_superuser %}
+                Superusuario (Acceso total)
+            {% else %}
+                {{ user.rol.nombre|default:'No asignado' }}
+            {% endif %}
+        </strong>.
+    </p>
+    <p>Tienes acceso a los siguientes módulos:</p>
+    <ul>
+        {% for modulo in dynamic_menu_modules %}
+            <li>{{ modulo.nombre }}</li>
+        {% empty %}
+            <li>No tienes módulos asignados.
+        {% endfor %}
+    </ul>
+{% endblock %}

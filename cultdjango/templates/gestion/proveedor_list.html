@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Proveedores{% endblock %}
+
+{% block content %}
+  <h1>Gestión de Proveedores</h1>
+  <a href="{% url 'proveedor_create' %}" class="btn btn-primary mb-3">Crear Proveedor</a>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>CUIT</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for proveedor in object_list %}
+        <tr>
+          <td>{{ proveedor.nombre }}</td>
+          <td>{{ proveedor.cuit }}</td>
+          <td>
+            <a href="{% url 'proveedor_update' proveedor.pk %}" class="btn btn-primary btn-sm">Editar</a>
+            <a href="{% url 'proveedor_delete' proveedor.pk %}" class="btn btn-danger btn-sm">Borrar</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

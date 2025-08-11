@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Expedientes{% endblock %}
+
+{% block content %}
+  <h1>Gestión de Expedientes</h1>
+  <a href="{% url 'expediente_create' %}" class="btn btn-success mb-3">Crear Nuevo Expediente</a>
+  <form method="get" class="mb-4">
+    <div class="row">
+      <div class="col-md-3">
+        <label for="organismo" class="form-label">Organismo</label>
+        <select name="organismo" id="organismo" class="form-select">
+          <option value="">Todos</option>
+          {% for org in organismos %}
+            <option value="{{ org.id }}" {% if request.GET.organismo == org.id|stringformat:"s" %}selected{% endif %}>{{ org }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label for="numero" class="form-label">Número</label>
+        <input type="text" name="numero" id="numero" class="form-control" value="{{ request.GET.numero }}">
+      </div>
+      <div class="col-md-2">
+        <label for="año" class="form-label">Año</label>
+        <input type="text" name="año" id="año" class="form-control" value="{{ request.GET.año }}">
+      </div>
+      <div class="col-md-2">
+        <label for="estado" class="form-label">Estado</label>
+        <input type="text" name="estado" id="estado" class="form-control" value="{{ request.GET.estado }}">
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a href="{% url 'expediente_list' %}" class="btn btn-secondary ms-2">Limpiar</a>
+      </div>
+    </div>
+  </form>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th><a href="?orderby=organismo&direction={% if orderby == 'organismo' and direction == 'asc' %}desc{% else %}asc{% endif %}">Organismo {% if orderby == 'organismo' %}{% if direction == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+        <th><a href="?orderby=proveedor&direction={% if orderby == 'proveedor' and direction == 'asc' %}desc{% else %}asc{% endif %}">Proveedor {% if orderby == 'proveedor' %}{% if direction == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+        <th><a href="?orderby=numero&direction={% if orderby == 'numero' and direction == 'asc' %}desc{% else %}asc{% endif %}">Número Expediente {% if orderby == 'numero' %}{% if direction == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+        <th><a href="?orderby=año&direction={% if orderby == 'año' and direction == 'asc' %}desc{% else %}asc{% endif %}">Año {% if orderby == 'año' %}{% if direction == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+        <th>Carátula</th>
+        <th>Descripción</th>
+        <th><a href="?orderby=fecha_inicio&direction={% if orderby == 'fecha_inicio' and direction == 'asc' %}desc{% else %}asc{% endif %}">Fecha de Inicio {% if orderby == 'fecha_inicio' %}{% if direction == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+        <th><a href="?orderby=estado&direction={% if orderby == 'estado' and direction == 'asc' %}desc{% else %}asc{% endif %}">Estado {% if orderby == 'estado' %}{% if direction == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for expediente in object_list %}
+        <tr>
+          <td>{{ expediente.organismo }}</td>
+          <td>{{ expediente.proveedor }}</td>
+          <td>{{ expediente.numero }}</td>
+          <td>{{ expediente.año }}</td>
+          <td>{{ expediente.caratula }}</td>
+          <td>{{ expediente.descripcion }}</td>
+          <td>{{ expediente.fecha_inicio|date:"d-m-Y" }}</td>
+          <td>{{ expediente.estado }}</td>
+          <td>
+            <a href="{% url 'expediente_update' expediente.pk %}" class="btn btn-primary btn-sm">Editar</a>
+            <a href="{% url 'expediente_delete' expediente.pk %}" class="btn btn-danger btn-sm">Borrar</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

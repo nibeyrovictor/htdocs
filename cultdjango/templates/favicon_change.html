@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Cambiar Favicon{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card mt-4 shadow-sm">
+            <div class="card-header">
+                <h3>Cambiar Favicon del Sitio</h3>
+            </div>
+            <div class="card-body">
+                <p>Sube una nueva imagen para usarla como favicon. Se recomienda una imagen cuadrada (ej. 32x32 o 64x64 píxeles) en formato .ico, .png o .jpg.</p>
+                
+                <!-- El atributo enctype es crucial para la subida de archivos -->
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        {{ form.as_p }}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Guardar Favicon</button>
+                    <a href="{% url 'dashboard' %}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

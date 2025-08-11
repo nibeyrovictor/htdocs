@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Organismos{% endblock %}
+
+{% block content %}
+  <h1>Gestión de Organismos</h1>
+  <a href="{% url 'organismo_create' %}" class="btn btn-primary mb-3">Crear Organismo</a>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Código</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for organismo in object_list %}
+        <tr>
+          <td>{{ organismo.nombre }}</td>
+          <td>{{ organismo.codigo|default:"N/A" }}</td>
+          <td>
+            {% if organismo.activo %}
+              <span class="badge bg-success">Activo</span>
+            {% else %}
+              <span class="badge bg-danger">Inactivo</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'organismo_update' organismo.pk %}" class="btn btn-primary btn-sm">Editar</a>
+            <a href="{% url 'organismo_delete' organismo.pk %}" class="btn btn-danger btn-sm">Borrar</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
